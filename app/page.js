@@ -1,11 +1,55 @@
-const nomes = ["Laís", "Rodrigo", "Ozzy", "Lola", "Belinha"];
+import Confete from "./components/Confete";
 
-export default function Home() {
+// Garante que o total seja buscado na API a cada acesso.
+export const dynamic = "force-dynamic";
+
+async function buscarTotalDeConteudos() {
+  try {
+    const resposta = await fetch(
+      "https://www.tabnews.com.br/api/v1/contents?per_page=1&strategy=new",
+      { cache: "no-store" },
+    );
+
+    if (!resposta.ok) return null;
+
+    const total = Number(resposta.headers.get("x-pagination-total-rows"));
+    return Number.isFinite(total) ? total : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Home() {
+  const total = await buscarTotalDeConteudos();
+
   return (
-    <ul>
-      {nomes.map((nome) => (
-        <li key={nome}>{nome}</li>
-      ))}
-    </ul>
+    <main className="em-construcao">
+      <Confete />
+      <p className="marca">TabNews · curso.dev</p>
+      <h1>Em construção</h1>
+      <p className="descricao">
+        Estamos neste exato momento reconstruindo o TabNews, um lugar na
+        internet para quem trabalha com tecnologia e precisa consumir conteúdos
+        com valor concreto
+      </p>
+      <p className="total">
+        {total !== null ? (
+          <>
+            <strong>{total.toLocaleString("pt-BR")}</strong> conteúdos
+            publicados no TabNews
+          </>
+        ) : (
+          "Não foi possível carregar o total de conteúdos agora."
+        )}
+      </p>
+      <a
+        className="botao"
+        href="https://www.tabnews.com.br"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Visitar o TabNews
+      </a>
+    </main>
   );
 }
