@@ -1,13 +1,17 @@
+import { Suspense } from "react";
 import Confete from "./components/Confete";
 
 // Garante que o total seja buscado na API a cada acesso.
 export const dynamic = "force-dynamic";
 
+// Evita que uma API lenta segure a resposta indefinidamente.
+const TEMPO_LIMITE_MS = 5000;
+
 async function buscarTotalDeConteudos() {
   try {
     const resposta = await fetch(
       "https://www.tabnews.com.br/api/v1/contents?per_page=1&strategy=new",
-      { cache: "no-store" },
+      { cache: "no-store", signal: AbortSignal.timeout(TEMPO_LIMITE_MS) },
     );
 
     if (!resposta.ok) return null;
@@ -19,9 +23,22 @@ async function buscarTotalDeConteudos() {
   }
 }
 
-export default async function Home() {
+async function TotalDeConteudos() {
   const total = await buscarTotalDeConteudos();
 
+  if (total === null) {
+    return "Não foi possível carregar o total de conteúdos agora.";
+  }
+
+  return (
+    <>
+      <strong>{total.toLocaleString("pt-BR")}</strong> conteúdos publicados no
+      TabNews
+    </>
+  );
+}
+
+export default function Home() {
   return (
     <main className="em-construcao">
       <Confete />
@@ -33,14 +50,9 @@ export default async function Home() {
         com valor concreto
       </p>
       <p className="total">
-        {total !== null ? (
-          <>
-            <strong>{total.toLocaleString("pt-BR")}</strong> conteúdos
-            publicados no TabNews
-          </>
-        ) : (
-          "Não foi possível carregar o total de conteúdos agora."
-        )}
+        <Suspense fallback="Carregando total de conteúdos…">
+          <TotalDeConteudos />
+        </Suspense>
       </p>
       <a
         className="botao"
