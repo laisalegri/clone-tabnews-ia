@@ -43,7 +43,7 @@ export default function Home() {
     <main className="em-construcao">
       <Confete />
       <p className="marca">TabNews · curso.dev</p>
-      <h1>Em construção</h1>
+      <h1>Em reforma</h1>
       <p className="descricao">
         Estamos neste exato momento reconstruindo o TabNews, um lugar na
         internet para quem trabalha com tecnologia e precisa consumir conteúdos
