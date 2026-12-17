@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { parseEnv } from "node:util";
 
 const require = createRequire(import.meta.url);
 
@@ -27,7 +29,14 @@ export default async function setup({ provide }) {
   const servidor = spawn(
     process.execPath,
     [require.resolve("next/dist/bin/next"), "start", "-p", String(PORTA)],
-    { stdio: "inherit" },
+    {
+      stdio: "inherit",
+      // O `next start` roda em modo produção e não lê o .env.development.
+      env: {
+        ...parseEnv(readFileSync(".env.development", "utf8")),
+        ...process.env,
+      },
+    },
   );
 
   const falhaAoIniciar = new Promise((_, rejeitar) => {
