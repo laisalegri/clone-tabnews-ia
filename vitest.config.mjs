@@ -4,5 +4,7 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.js"],
     globalSetup: ["./tests/global-setup.js"],
+    // Falha o teste que termina sem executar nenhum expect.
+    expect: { requireAssertions: true },
   },
 });
